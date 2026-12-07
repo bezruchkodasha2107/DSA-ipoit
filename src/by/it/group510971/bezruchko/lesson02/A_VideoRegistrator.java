@@ -1,6 +1,7 @@
 package by.it.group510971.bezruchko.lesson02;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 /*
 Даны события events
@@ -23,22 +24,28 @@ public class A_VideoRegistrator {
     List<Double> calcStartTimes(double[] events, double workDuration) {
         //events - события которые нужно зарегистрировать
         //timeWorkDuration время работы видеокамеры после старта
-        List<Double> result;
-        result = new ArrayList<>();
-        int i = 0;                              //i - это индекс события events[i]
-        //Комментарии от проверочного решения сохранены для подсказки, но вы можете их удалить.
-        //Подготовка к жадному поглощению массива событий
-        //hint: сортировка Arrays.sort обеспечит скорость алгоритма
-        //C*(n log n) + C1*n = O(n log n)
+        List<Double> result = new ArrayList<>();
 
-        //пока есть незарегистрированные события
-        //получим одно событие по левому краю
-        //и запомним время старта видеокамеры
-        //вычислим момент окончания работы видеокамеры
-        //и теперь пропустим все покрываемые события
-        //за время до конца работы, увеличивая индекс
+        // 1. сортируем на копии, чтобы не портить исходный массив
+        double[] sorted = events.clone();
+        Arrays.sort(sorted);
 
+        int i = 0;
+        int n = sorted.length;
 
-        return result;                        //вернем итог
+        // 2. пока есть непокрытые события
+        while (i < n) {
+            // 3. стартуем камеру в самое раннее непокрытое событие
+            double start = sorted[i];
+            result.add(start);
+            double end = start + workDuration;
+
+            // 4. пропускаем всё, что камера успела покрыть (граница включительно)
+            while (i < n && sorted[i] <= end) {
+                i++;
+            }
+        }
+
+        return result;
     }
 }

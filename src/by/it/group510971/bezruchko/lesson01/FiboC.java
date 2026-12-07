@@ -22,9 +22,41 @@ public class FiboC {
     }
 
     long fasterC(long n, int m) {
-        //Интуитивно найти решение не всегда просто и
-        //возможно потребуется дополнительный поиск информации
-        return -1L;
+        if (m == 1) {
+            return 0;
+        }
+
+        // Ищем период Пизано для модуля m
+        long a = 0;
+        long b = 1;
+        long period = 0;
+
+        for (long i = 0; ; i++) {
+            long next = (a + b) % m;
+            a = b;
+            b = next;
+
+            if (a == 0 && b == 1) {
+                period = i + 1;
+                break;
+            }
+        }
+
+        // Уменьшаем n с помощью периода
+        long rem = n % period;
+
+        // Считаем F_rem по модулю m
+        a = 0;
+        b = 1;
+
+        for (long i = 0; i < rem; i++) {
+            long next = (a + b) % m;
+            a = b;
+            b = next;
+        }
+
+        return a;
+
     }
 
 

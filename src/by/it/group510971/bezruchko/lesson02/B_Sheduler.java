@@ -33,6 +33,29 @@ public class B_Sheduler {
         result = new ArrayList<>();
         //ваше решение.
 
+        // 1. Отбираем только события, целиком попадающие в [from, to]
+        List<Event> valid = new ArrayList<>();
+        for (Event e : events) {
+            if (e.start >= from && e.stop <= to) {
+                valid.add(e);
+            }
+        }
+
+        // 2. Сортируем по времени окончания;
+        //    при равенстве — по времени начала (для стабильного вывода)
+        valid.sort((a, b) -> {
+            if (a.stop != b.stop) return Integer.compare(a.stop, b.stop);
+            return Integer.compare(a.start, b.start);
+        });
+
+        // 3. Жадно набираем непересекающиеся события
+        int lastStop = from;             // правая граница уже занятого времени
+        for (Event e : valid) {
+            if (e.start >= lastStop) {   // событие начинается не раньше, чем закончилось предыдущее
+                result.add(e);
+                lastStop = e.stop;
+            }
+        }
 
         return result;          //вернем итог
     }

@@ -15,6 +15,7 @@ package by.it.group510971.bezruchko.lesson02;
 
 import java.io.FileNotFoundException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class C_GreedyKnapsack {
@@ -50,6 +51,24 @@ public class C_GreedyKnapsack {
 
         //ваше решение.
 
+        // 1. Сортируем предметы по убыванию удельной стоимости cost/weight.
+        //    Компаратор описан в Item.compareTo(...)
+        Arrays.sort(items);
+
+        // 2. Жадно набираем рюкзак
+        int remaining = W;                 // сколько ещё килограммов влезает
+        for (Item item : items) {
+            if (remaining <= 0) break;    // рюкзак уже полон
+            if (item.weight <= remaining) {
+                // предмет влезает целиком — берём целиком
+                result += item.cost;
+                remaining -= item.weight;
+            } else {
+                // влезает только часть — берём долю, пропорциональную остатку
+                result += (double) item.cost * remaining / item.weight;
+                remaining = 0;
+            }
+        }
 
         System.out.printf("Удалось собрать рюкзак на сумму %f\n", result);
         return result;
@@ -67,17 +86,22 @@ public class C_GreedyKnapsack {
         @Override
         public String toString() {
             return "Item{" +
-                   "cost=" + cost +
-                   ", weight=" + weight +
-                   '}';
+                    "cost=" + cost +
+                    ", weight=" + weight +
+                    '}';
         }
 
         @Override
         public int compareTo(Item o) {
             //тут может быть ваш компаратор
 
-
-            return 0;
+            // сортируем по убыванию удельной стоимости cost/weight,
+            // чтобы самые «дорогие за килограмм» предметы шли первыми.
+            // Перемножаем крест-накрест в long — так не будет переполнения int
+            // и не будет погрешности double.
+            long left  = (long) this.cost * o.weight;
+            long right = (long) o.cost * this.weight;
+            return Long.compare(right, left);
         }
     }
 }
